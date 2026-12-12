@@ -1,2 +1,8 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Verify the same bytes in archives and checkouts on all platforms.
+/data/district_ai_codes_2013_2019.csv text eol=lf
+/data/district_ai_codes_2013_2019_dictionary.json text eol=lf
+/data/district_ai_codes_2013_2019.dta -text
+/data/SHA256SUMS.txt text eol=lf

@@ -339,9 +339,9 @@
     "scripts/11_build_data_codebook.py": "218fcd5f460621a002d8d79b8abfa21adefe7eafe36f9e4bd4e1e230008bd8c5"
   },
   "artifact_sha256": {
-    "data/final/district_ai_codes_2013_2019.csv": "09b0ffb6919c5d82486d3c0ff7af0ac8bf4e682c57adfc2af0429aba09ca10ae",
+    "data/final/district_ai_codes_2013_2019.csv": "c8eefc306e246670d7b598f8e0dca427f97f82cf48d5725ea633fdf5a8360a21",
     "data/final/district_ai_codes_2013_2019.dta": "348dc1e41c64cb85b7ae235859bb4165f3f89c1851b9f667c0c2825a333a93b2",
-    "data/final/district_ai_codes_2013_2019_dictionary.json": "8de334e263bbba781c9fc78cc404c2241a323314ad80c90738413818e4a50dd6",
+    "data/final/district_ai_codes_2013_2019_dictionary.json": "5c27881fa8b21244a5820f17d1444364c21535f3c20ba3088ef3e34fee786af3",
     "codebook/district_court_extension_codebook.md": "1cd760b6566b63bc4a04df220430ba0725725bfa971df2113df556284f2f24b4",
     "codebook/district_court_extension_codebook.pdf": "7cce96d6f4331588100b315abf3a3050a3b0dabb73d7dc17f557d81ebfdbecd8"
   },

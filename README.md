@@ -57,6 +57,16 @@ The [codebook](docs/district_court_extension_codebook.pdf) defines every variabl
 and missing-value rule. Read it before analysis, especially the sections on codability and on
 judge matching.
 
+### District code 61 in release 0.3.1
+
+Group by numeric `cm_statdist`. For this extension, read 61 as **District of Colorado**.
+The Stata file, dictionary and codebook (p. 31) retain the original Carp–Manning Stata
+label "California Dist of CA" for both 55 and 61. All 600 rows with 61 have
+`cm_state=6` (Colorado) and `cm_circuit=10`. The [court lookup](data/district_ai_codes_2013_2019_dictionary.json)
+maps 61 to `cod` (District of Colorado, codebook p. 25). Of these rows, 599 have
+`court_id=cod` and one has no docket court. The geography fields use the judge's
+district first and the docket court as a fallback (p. 9). Keep those fields distinct.
+
 ### Why it ends in 2019
 
 The last decision is dated 2019-09-09. That is a limit of the source, not of the coding:
@@ -144,6 +154,17 @@ summarize libcon_mechanical
 
 The CSV and Stata files hold the same values. The codebook documents the few places where their
 representations differ, such as dates and labeled categories.
+
+### Verify the data
+
+From the repository root, run `(cd data && sha256sum -c SHA256SUMS.txt)` with GNU
+Coreutils. Hash files as distributed. The CSV and dictionary use LF line endings.
+Git attributes enforce LF on fresh checkouts. If an older checkout has CRLF files,
+verify a fresh checkout before editing the data.
+
+The manifest's `artifact_sha256` entries under `data/final/` refer to the files in
+`data/`. The CSV hashes in `source_csv_sha256` and `input_sha256` describe the
+original CRLF build input and remain unchanged.
 
 ## How the coding was done
 
