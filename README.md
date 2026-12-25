@@ -150,6 +150,7 @@ summarize libcon_mechanical
 | `data/SHA256SUMS.txt` | SHA-256 checksums for the two data files |
 | `docs/district_court_extension_codebook.pdf` | Codebook |
 | `prompts/` | The exact model instructions used to code every opinion |
+| `examples/` | Python scripts that load the data, stack it with Carp–Manning, and add FJC data on the judges ([how to run them](examples/README.md)) |
 
 The CSV and Stata files hold the same values. The codebook documents the few places where their
 representations differ, such as dates and labeled categories.
