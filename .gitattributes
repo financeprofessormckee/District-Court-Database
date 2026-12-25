@@ -6,3 +6,6 @@
 /data/district_ai_codes_2013_2019_dictionary.json text eol=lf
 /data/district_ai_codes_2013_2019.dta -text
 /data/SHA256SUMS.txt text eol=lf
+
+# The coding run hashed this prompt with CRLF line endings (see prompts/README.md).
+/prompts/pass1_system.md text eol=crlf
