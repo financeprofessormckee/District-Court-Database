@@ -149,7 +149,6 @@ summarize libcon_mechanical
 | `data/district_ai_codes_2013_2019_manifest.json` | Release version, row counts, and checksums |
 | `data/SHA256SUMS.txt` | SHA-256 checksums for the two data files |
 | `docs/district_court_extension_codebook.pdf` | Codebook |
-| `docs/paper/` | Working paper (SSRN link to follow) |
 | `prompts/` | The exact model instructions used to code every opinion |
 
 The CSV and Stata files hold the same values. The codebook documents the few places where their
