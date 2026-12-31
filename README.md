@@ -95,6 +95,49 @@ One caution:
    a liberal–conservative dimension, so every validation case was codable by construction. The
    `codable_reason` field says why each case was set aside.
 
+## Known issues in 0.3.2
+
+These will be corrected in release 0.4.0. The 0.3.2 data files are unchanged.
+
+- **Northern Illinois coded as Central Illinois** ([#8](https://github.com/financeprofessormckee/District-Court-Database/issues/8)). 163 of the 347 rows with
+  `court_id=illinoised` have `cm_statdist` 133 and should have 131. They are the rows with no
+  linked judge, and they are more than half of the 304 rows coded 133. Three rows with
+  `court_id=californiad` (8726772, 8726773, 8726774) are California cases coded to Washington, D.C.
+  (`cm_circuit` 88, `cm_state` 55, `cm_statdist` 551).
+- **22 opinions appear twice** ([#9](https://github.com/financeprofessormckee/District-Court-Database/issues/9)). CourtListener holds them under two cluster ids.
+  The example below drops the second copies. In the last five pairs the two copies carry
+  different citations, so `volume`, `page` and `cm_casnum` are wrong on one of them.
+- **`focal_party` and `focal_is_movant` disagree on 1,256 rows** ([#10](https://github.com/financeprofessormckee/District-Court-Database/issues/10)): 1,226 are
+  `opposing` with `True` and 30 are `moving` with `False`. `libcon_super_mechanical` is computed
+  from `focal_is_movant`, so leave these rows out when you use it. `libcon_mechanical` is not affected.
+- **Smaller mismatches** ([#11](https://github.com/financeprofessormckee/District-Court-Database/issues/11)):
+  - `text_chars_sent` is larger than `text_chars_original` on 44,176 rows, although the codebook
+    says it excludes the prompt.
+  - The 392 rows with `judge_match_status=review` still carry some judge attributes (`cm_appres` on
+    111, `cm_apyear` on 375, `cm_gender` on 392, `cm_race` on 375). The match was not accepted, so
+    ignore them.
+  - Four opinions by magistrate judges (8722803, 8723244, 8725432, 8726449) have the `cm_appres` of the
+    president who later made the author a district judge.
+  - Twelve rows cited to *F. Supp. 2d* look like *F. Supp. 3d*: 2658346, 2659417, 2659796, 2659838,
+    2670576, 2819190, 7304950, 7305003, 7305006, 7305007, 7305543 and 7314799.
+  - The codebook's examples (p. 33) read from `data/final/`. The files are in `data/`.
+
+This Python code applies the first three to the `x` loaded in the quick start:
+
+```python
+second_copies = """8660906 8660939 8660960 8660968 8660970 8660971 8660976 8660984 8660987 8660989
+8660992 8661002 8661005 8661014 8661017 4244685 9367414 8660899 8660901 8660910 8661008
+8661010""".split()
+x = x[~x.cluster_id.isin(second_copies)].copy()
+
+x.loc[(x.court_id == "illinoised") & (x.cm_statdist == "133"), "cm_statdist"] = "131"
+x.loc[x.court_id == "californiad", ["cm_circuit", "cm_state", "cm_statdist"]] = ""
+
+conflict = (((x.focal_party == "opposing") & (x.focal_is_movant == "True"))
+            | ((x.focal_party == "moving") & (x.focal_is_movant == "False")))
+x.loc[conflict, "libcon_super_mechanical"] = ""
+```
+
 ## Quick start
 
 All three examples select district opinions that pass the codability gate and have a direction.
