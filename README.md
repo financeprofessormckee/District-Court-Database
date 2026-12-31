@@ -100,13 +100,16 @@ One caution:
 These will be corrected in release 0.4.0. The 0.3.2 data files are unchanged.
 
 - **Northern Illinois coded as Central Illinois** ([#8](https://github.com/financeprofessormckee/District-Court-Database/issues/8)). 163 of the 347 rows with
-  `court_id=illinoised` have `cm_statdist` 133 and should have 131. They are the rows with no
-  linked judge, and they are more than half of the 304 rows coded 133. Three rows with
-  `court_id=californiad` (8726772, 8726773, 8726774) are California cases coded to Washington, D.C.
-  (`cm_circuit` 88, `cm_state` 55, `cm_statdist` 551).
-- **22 opinions appear twice** ([#9](https://github.com/financeprofessormckee/District-Court-Database/issues/9)). CourtListener holds them under two cluster ids.
-  The example below drops the second copies. In the last five pairs the two copies carry
-  different citations, so `volume`, `page` and `cm_casnum` are wrong on one of them.
+  `court_id=illinoised` have `cm_statdist` 133, more than half of the 304 rows with that code. These
+  are the rows with no linked judge. The judge named in the opinion puts 125 of them in Northern
+  Illinois (131). The other 38 are still being checked: 35 are by Magistrate Judge Jeffrey Cole, and
+  three (8344020, 8344240, 8344329) name no judge at the start. Three rows with `court_id=californiad`
+  (8726772, 8726773, 8726774) are coded to Washington, D.C. (88, 55 and 551), but their judges sat in
+  Central California (`cm_circuit` 9, `cm_state` 5, `cm_statdist` 54).
+- **22 opinions appear to be in the file twice** ([#9](https://github.com/financeprofessormckee/District-Court-Database/issues/9)). CourtListener holds them under two cluster ids.
+  The texts of each pair overlap heavily but are rarely identical, and we have not yet compared every
+  pair by hand. The example below drops the second copies. In the last five pairs the two copies carry
+  different citations, so `volume`, `page` and `cm_casnum` look wrong on one of them.
 - **`focal_party` and `focal_is_movant` disagree on 1,256 rows** ([#10](https://github.com/financeprofessormckee/District-Court-Database/issues/10)): 1,226 are
   `opposing` with `True` and 30 are `moving` with `False`. `libcon_super_mechanical` is computed
   from `focal_is_movant`, so leave these rows out when you use it. `libcon_mechanical` is not affected.
@@ -122,7 +125,8 @@ These will be corrected in release 0.4.0. The 0.3.2 data files are unchanged.
     2670576, 2819190, 7304950, 7305003, 7305006, 7305007, 7305543 and 7314799.
   - The codebook's examples (p. 33) read from `data/final/`. The files are in `data/`.
 
-This Python code applies the first three to the `x` loaded in the quick start:
+This Python code applies the first three to the `x` loaded in the quick start. It treats all 163
+Illinois rows as Northern Illinois:
 
 ```python
 second_copies = """8660906 8660939 8660960 8660968 8660970 8660971 8660976 8660984 8660987 8660989
@@ -131,7 +135,7 @@ second_copies = """8660906 8660939 8660960 8660968 8660970 8660971 8660976 86609
 x = x[~x.cluster_id.isin(second_copies)].copy()
 
 x.loc[(x.court_id == "illinoised") & (x.cm_statdist == "133"), "cm_statdist"] = "131"
-x.loc[x.court_id == "californiad", ["cm_circuit", "cm_state", "cm_statdist"]] = ""
+x.loc[x.court_id == "californiad", ["cm_circuit", "cm_state", "cm_statdist"]] = ["9", "5", "54"]
 
 conflict = (((x.focal_party == "opposing") & (x.focal_is_movant == "True"))
             | ((x.focal_party == "moving") & (x.focal_is_movant == "False")))
