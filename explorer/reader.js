@@ -8,7 +8,11 @@ function reader() {
   const decoder = new TextDecoder('utf-8', {fatal:true})
   let bytes, header, columns, matches
   const rows = []
-  const fields = ['year','court_id','judge_name','ai_category','casetype']
+  const fields = ['year','court_id','judge_name','ai_category','casetype','judge_match_status']
+
+  // Codebook §4. A review row can carry the very same name and person ID
+  // as an accepted match. Keep the status group in the filter key.
+  const accepted = new Set(['exact','first_name','concat','national','fuzzy'])
 
   async function source(file, i, url) {
     if (!file) {
@@ -49,24 +53,33 @@ function reader() {
     const dictionary = JSON.parse(decoder.decode(await source(files[1],1,url)))
     bytes = await source(files[0],0,url)
     const options = fields.map(() => new Set())
-    let indices
+    const judges = new Map()
+    let indices, person, status
     scan(bytes,(values,start,end) => {
       if (!columns) {
         header = end
         columns = values
         indices = fields.map(name => columns.indexOf(name))
+        person = columns.indexOf('cl_person_id')
+        status = columns.indexOf('judge_match_status')
         return
       }
       if (values.length !== columns.length) throw Error('Unexpected row width')
       const keys = indices.map((index,i) => {
-        options[i].add(values[index])
-        return values[index]
+        let key = values[index]
+        if (fields[i] === 'judge_name' && key) {
+          const group = accepted.has(values[status]) ? 'accepted' : 'review'
+          key = group + ':' + values[person]
+          judges.set(key,values[index])
+        }
+        options[i].add(key)
+        return key
       })
       rows.push({keys,start,end})
       if (rows.length % 2000 === 0) postMessage({status:'Reading opinions… ' + rows.length})
     })
     if (rows.length !== 44275) throw Error('Unexpected release length')
-    postMessage({dictionary,fields,options:options.map(set => [...set])})
+    postMessage({dictionary,fields,judges,options:options.map(set => [...set])})
   }
 
   onmessage = async ({data}) => {

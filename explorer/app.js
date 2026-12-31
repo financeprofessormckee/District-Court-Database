@@ -8,7 +8,7 @@ const make = (tag,text) => {
 const limit = 20
 let worker, dictionary, offset, request = 0
 let chosen = [], controls = []
-const titles = ['Decision year','Docket court','Judge name or candidate','Issue area','Case type']
+const titles = ['Decision year','Docket court','Judge or review candidate','Issue area','Case type','Judge match status']
 
 function stop(message) {
   worker?.terminate()
@@ -58,10 +58,26 @@ function meaning(field,value) {
 }
 function query(start = 0) {
   offset = start
-  el('save').disabled = true
+  const judge = el('judge_name')
+  const choice = judge.selectedOptions[0]
+  el('selection').textContent = judge.value && judge.selectedIndex
+    ? choice.parentElement.label + ' · ' + choice.textContent : ''
+  // The old page controls refer to the previous filter until the reply arrives.
+  el('prev').disabled = el('next').disabled = el('save').disabled = true
   worker.postMessage({id:++request,offset,limit,filters:controls.map(s => s.selectedIndex ? s.value : null)})
 }
-function setup({dictionary:dict,fields,options}) {
+function judgeOptions(select,keys,judges) {
+  for (const [group,title] of [['accepted','Accepted matches'],['review','Review candidates']]) {
+    const list = make('optgroup','')
+    list.label = title
+    keys.filter(key => key.startsWith(group + ':'))
+      .sort((a,b) => judges.get(a).localeCompare(judges.get(b),'en'))
+      .forEach(key => list.append(new Option(judges.get(key) + ' · ID ' + key.split(':')[1],key)))
+    select.append(list)
+  }
+  if (keys.includes('')) select.add(new Option('No named judge or candidate',''))
+}
+function setup({dictionary:dict,fields,judges,options}) {
   dictionary = Object.fromEntries(dict.variables.map(v => [v.name,v]))
   el('filters').replaceChildren()
   controls = fields.map((field,i) => {
@@ -69,7 +85,8 @@ function setup({dictionary:dict,fields,options}) {
     const select = make('select','')
     select.id = field
     select.add(new Option('All','*'))
-    options[i].map(v => [meaning(field,v),v])
+    if (field === 'judge_name') judgeOptions(select,options[i],judges)
+    else options[i].map(v => [meaning(field,v),v])
       .sort(([a],[b]) => a.localeCompare(b,'en'))
       .forEach(([name,value]) => select.add(new Option(name,value)))
     select.onchange = () => query()
@@ -87,8 +104,11 @@ function opinion(row) {
   const card = make('details','')
   const title = make('summary',row.case_name)
   const show = key => meaning(key,row[key])
+  const role = row.judge_match_status === 'review' ? 'Review candidate' : 'Accepted judge'
+  const judge = row.judge_name ? role + ': ' + row.judge_name + ' · ID ' + row.cl_person_id
+    : 'No named judge or candidate'
   title.append(make('small',[row.date_decided,show('court_id'),show('casetype')].join('  /  ')),
-    make('small','Judge name: ' + show('judge_name') + ' · Match: ' + show('judge_match_status')))
+    make('small',judge + ' · Match: ' + show('judge_match_status')))
   card.append(title)
   card.ontoggle = () => {
     if (!card.open || card.children.length > 1) return
@@ -127,7 +147,6 @@ el('save').onclick = () => worker.postMessage({export:true})
 for (const [id,step] of [['prev',-limit],['next',limit]]) {
   el(id).onclick = () => {
     query(offset+step)
-    el('prev').disabled = el('next').disabled = true
     el('count').tabIndex = -1
     el('count').focus()
   }
